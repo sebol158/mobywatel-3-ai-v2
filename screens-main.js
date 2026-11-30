@@ -82,7 +82,7 @@ function renderHub() {
         <span class="icon-box icon-box--emerald">${ICONS.layers}</span>
         <div>
           <div class="tile-title">Więcej usług</div>
-          <div class="tile-sub">Rowery · Emerytura · KW 2.0</div>
+          <div class="tile-sub">KRK · e-Doręczenia · Nabory · Rowery</div>
         </div>
       </button>
     </div>
@@ -627,7 +627,7 @@ function renderZeroHub() {
       <form class="services-search-box" id="services-search-form">
         <span aria-hidden="true" style="color:var(--text-muted);display:grid;place-items:center">${ICONS.search}</span>
         <label for="services-search-input" class="visually-hidden">Szukaj usługi</label>
-        <input id="services-search-input" name="q" class="services-search-input" type="search" value="${state.servicesQuery}" placeholder="Szukaj (np. hipoteka, bank, emerytura, auto)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        <input id="services-search-input" name="q" class="services-search-input" type="search" value="${state.servicesQuery}" placeholder="Szukaj (np. niekaralność, e-doręczenia, żłobek, studia, auto)" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
       </form>
     </search>
 

@@ -1,6 +1,9 @@
 import {
   lookupVehicleByPlate,
   lookupBicycleByFrame,
+  KRK_PURPOSES,
+  EDORECZENIA_CITIZEN_ITEMS,
+  EDUCATION_STAGES,
   COUNTERPARTY,
   SIMULATED_PUSH_INVOICE,
   WALLET_DOCUMENTS,
@@ -49,9 +52,15 @@ import {
   renderSenior,
   generateSampleSignatureDataUrl,
   buildSignedPdfBlob,
+  buildSimplePdfBlob,
   triggerPdfDownload,
   renderDocScanSign
 } from "./screens-wallet.js";
+import {
+  renderKrk,
+  renderEDoreczenia,
+  renderNabory
+} from "./screens-services.js";
 
 export { navigateTo };
 
@@ -81,7 +90,10 @@ function renderAll() {
     tracker: renderTracker,
     assistant: renderAssistant,
     senior: renderSenior,
-    doc_scan_sign: renderDocScanSign
+    doc_scan_sign: renderDocScanSign,
+    krk: renderKrk,
+    edoreczenia: renderEDoreczenia,
+    nabory: renderNabory
   };
 
   screenEl.innerHTML = (renderers[state.screen] || renderHub)();
@@ -309,6 +321,9 @@ function bindScreenEvents() {
     else if (/bank|blik|dzwon|oszust/i.test(q)) ans = "Użyj Tarczy „Kto dzwoni?” w Usługach — jeśli nie widzisz tam potwierdzenia z banku, to próba oszustwa. Rozłącz się od razu.";
     else if (/dzieck|dzieci|legitymacj/i.test(q)) ans = "W zakładce „Dokumenty” otwórz kartę „Dowody dzieci (2)” — znajdziesz tam mDowód i mLegitymację Zosi i Leona, IKP oraz zgodę na wyjazd/odbiór.";
     else if (/rower|ebike|ram[ay]|wiberoo/i.test(q)) ans = "W zakładce „Dokumenty” otwórz „Moje pojazdy (Auto i rowery)” i wybierz swój rower Kross lub Ecobike — sprawdzisz numer ramy, OC, e-Znakowanie Policji i alert kradzieżowy.";
+    else if (/niekaral|krk|sąd|sad/i.test(q)) ans = "Otwórz „Niekaralność z sądu (KRK)” w Usługach: wybierz cel (praca, ustawa Kamilka, wolontariat 0 zł) i pobierz natychmiastowy PDF + XML bez wizyty w sądzie.";
+    else if (/doręcz|dorecz|ade|awizo|skrzynk/i.test(q)) ans = "W zakładce „e-Doręczenia (Skrzynka ADE)” odbierzesz pisma z US, sądu i ZUS z 14-dniową tarczą terminu, wyjaśnisz je AI i wyślesz odpowiedź za 0 zł.";
+    else if (/żłob|zlob|przedszkol|szkoł|szkol|studi|nabór|nabor|rekrutac/i.test(q)) ans = "Otwórz „Nabory: Żłobek, Przedszkole, Szkoła, Studia” — kryteria z ZUS, SIO, KDR i matur KReM pobierają się automatycznie bez noszenia papierowych zaświadczeń.";
     else if (/szpital|sor|lek/i.test(q)) ans = "W „Szpital i SOR” przekażesz przez telefon ubezpieczenie, alergie z IKP i upoważnienie bliskiego w 5 sekund.";
     else if (/ksef|faktur|firm/i.test(q)) ans = "Przełącz na „mFirma” u góry ekranu — tam czekają faktury KSeF z załącznikami, e-Doręczenia oraz 1 Okienko startu firmy.";
     state.chatMessages.push({ role: "ai", text: ans });
@@ -403,16 +418,16 @@ function bindScreenEvents() {
             <button type="button" class="back-chip" data-test-frame="WIB999112">Test: skradziony WIB999112</button>
           </div>
         </form>
-        <div id="bike-check-result" role="status" aria-live="polite"></div>
+        <div id="bike-frame-result" style="margin-block-start:4px"></div>
       `);
 
-      const renderLookup = (rawFrame) => {
-        const res = lookupBicycleByFrame(rawFrame, state.bicycles);
-        const resultEl = document.getElementById("bike-check-result");
-        if (!resultEl) return;
-        resultEl.innerHTML = `
+      const renderLookup = (frameStr) => {
+        const res = lookupBicycleByFrame(frameStr, state.bicycles);
+        const target = document.getElementById("bike-frame-result");
+        if (!target) return;
+        target.innerHTML = `
           <div class="card ${res.stolen ? "card--critical" : "card--soft-emerald"}">
-            <span class="kicker" style="color:${res.stolen ? "var(--brand-crimson)" : "var(--status-success)"}">${res.policeMark}</span>
+            <span class="kicker">${res.policeMark}</span>
             <strong>${res.makeModel} (${res.frameNo})</strong>
             <div class="card-desc">${res.alertInfo}</div>
           </div>
@@ -580,6 +595,213 @@ function bindScreenEvents() {
         <p>Wysłano bezpieczną prośbę o pomoc do: <strong>Marek Kowalski (Syn)</strong>.</p>
         <p>Bliski widzi tylko roboczy wniosek — bez dostępu do Twojego dowodu, PIN-u i banku.</p>
       `);
+    });
+  }
+
+  // Zaświadczenie z sądu o niekaralności (KRK)
+  screenEl.querySelectorAll("[data-krk-purpose]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.krkPurpose = btn.dataset.krkPurpose;
+      state.krkIssued = false;
+      renderAll();
+    });
+  });
+
+  const krkSubmitBtn = document.getElementById("btn-krk-submit");
+  if (krkSubmitBtn) {
+    krkSubmitBtn.addEventListener("click", () => {
+      state.krkIssued = true;
+      announce("Wydano elektroniczne zaświadczenie o niekaralności KRK");
+      renderAll();
+    });
+  }
+
+  const krkPdfBtn = document.getElementById("btn-krk-pdf");
+  if (krkPdfBtn) {
+    krkPdfBtn.addEventListener("click", () => {
+      const purpose = KRK_PURPOSES.find(p => p.id === state.krkPurpose) || KRK_PURPOSES[0];
+      const blob = buildSimplePdfBlob(
+        "ZASWIADCZENIE Z KRAJOWEGO REJESTRU KARNEGO (KRK)",
+        `Nr ${state.krkCertNo} | Data wydania: 30.11.2026 | Cel: ${purpose.label}`,
+        [
+          "Ministerstwo Sprawiedliwosci - Biuro Informacyjne KRK",
+          "Osoba sprawdzana: Sebastian M., PESEL 92041804912, ur. 18.04.1992 Gdansk",
+          `Zakres zapytania: ${purpose.scope}`,
+          "WYNIK SPRAWDZENIA: NIE FIGURUJE w Kartotece Karnej KRK (OK).",
+          `Oplata sadowa: ${purpose.fee} | Pieczec kwalifikowana MS (PDF + XML).`
+        ]
+      );
+      triggerPdfDownload(blob, "KRK_Zaswiadczenie_Niekaralnosci_2026.pdf");
+      announce("Pobrano zaświadczenie o niekaralności KRK w PDF");
+    });
+  }
+
+  const krkShareBtn = document.getElementById("btn-krk-share");
+  if (krkShareBtn) {
+    krkShareBtn.addEventListener("click", () => {
+      openModal("Udostępnij pracodawcy (QR / kod 7 dni)", `
+        <div class="card card--soft-emerald" style="align-items:center;text-align:center">
+          <span class="kicker">Kod weryfikacji jednorazowej · KRK</span>
+          <div style="font-size:26px;font-weight:800;letter-spacing:0.06em">KRK-884-120</div>
+          <div class="card-desc">Link ważny 7 dni: <code>https://ekrk.ms.gov.pl/v/KRK-884-120</code><br>Pracodawca potwierdza ważność pieczęci MS bez papierowego wydruku.</div>
+        </div>
+      `);
+    });
+  }
+
+  // e-Doręczenia (Skrzynka ADE Obywatela)
+  const copyAdeBtn = document.getElementById("btn-copy-ade");
+  if (copyAdeBtn) {
+    copyAdeBtn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(EDORECZENIA_CITIZEN_ITEMS.adeAddress); } catch {}
+      copyAdeBtn.textContent = "Skopiowano ✓";
+      announce(`Skopiowano adres ADE ${EDORECZENIA_CITIZEN_ITEMS.adeAddress}`);
+    });
+  }
+
+  screenEl.querySelectorAll("[data-ed-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.edoreczeniaTab = btn.dataset.edTab;
+      renderAll();
+    });
+  });
+
+  screenEl.querySelectorAll("[data-ed-select]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.edoreczeniaSelectedId = btn.dataset.edSelect;
+      if (!state.edoreczeniaReadIds.includes(btn.dataset.edSelect)) {
+        state.edoreczeniaReadIds.push(btn.dataset.edSelect);
+      }
+      state.edoreczeniaTranslated = false;
+      renderAll();
+    });
+  });
+
+  const edTransBtn = document.getElementById("btn-ed-translate");
+  if (edTransBtn) {
+    edTransBtn.addEventListener("click", () => {
+      state.edoreczeniaTranslated = !state.edoreczeniaTranslated;
+      renderAll();
+    });
+  }
+
+  const edEpoPdfBtn = document.getElementById("btn-ed-epo-pdf");
+  if (edEpoPdfBtn) {
+    edEpoPdfBtn.addEventListener("click", () => {
+      const mail = EDORECZENIA_CITIZEN_ITEMS.odebrane.find(m => m.id === state.edoreczeniaSelectedId)
+        || EDORECZENIA_CITIZEN_ITEMS.odebrane[0];
+      const blob = buildSimplePdfBlob(
+        "DOWOD DORECZENIA ELEKTRONICZNEGO (EPO / ADE)",
+        `Nr EPO: ${mail.epoNo} | Skrzynka: ${EDORECZENIA_CITIZEN_ITEMS.adeAddress}`,
+        [
+          `Nadawca: ${mail.sender} (${mail.senderAde})`,
+          `Temat: ${mail.title}`,
+          `Data doreczenia: ${mail.receivedAt}`,
+          "Podstawa prawna: Ustawa o doreczeniach elektronicznych (tarcza 14-dniowa)."
+        ]
+      );
+      triggerPdfDownload(blob, `${mail.epoNo}.pdf`);
+      announce(`Pobrano dowód doręczenia ${mail.epoNo}`);
+    });
+  }
+
+  screenEl.querySelectorAll("[data-ed-sent-epo]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sent = state.edoreczeniaSentList.find(s => s.id === btn.dataset.edSentEpo);
+      if (!sent) return;
+      const blob = buildSimplePdfBlob(
+        "POTWIERDZENIE NADANIA e-DORECZENIA (EPO)",
+        `Nr EPO: ${sent.epoNo} | Skrzynka: ${EDORECZENIA_CITIZEN_ITEMS.adeAddress}`,
+        [
+          `Adresat: ${sent.recipient}`,
+          `Temat: ${sent.title}`,
+          `Wyslano: ${sent.sentAt} | Status: ${sent.status}`,
+          "Oplata za przesylke do podmiotu publicznego: 0,00 zl."
+        ]
+      );
+      triggerPdfDownload(blob, `${sent.epoNo}.pdf`);
+      announce(`Pobrano potwierdzenie EPO ${sent.epoNo}`);
+    });
+  });
+
+  const edComposeForm = document.getElementById("ed-compose-form");
+  if (edComposeForm) {
+    edComposeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const recipient = document.getElementById("ed-rec-select").value;
+      const subject = document.getElementById("ed-subj-input").value.trim() || "Pismo obywatela";
+      const epoNo = `EPO-WYS-2026-${Math.floor(100000 + Math.random() * 899999)}`;
+      state.edoreczeniaSentList.unshift({
+        id: `ed-sent-${Date.now()}`,
+        recipient,
+        title: subject,
+        sentAt: "30.11.2026 · Teraz",
+        epoNo,
+        status: "Doręczono · EPO ✓"
+      });
+      state.edoreczeniaTab = "wyslane";
+      announce(`Wysłano e-Doręczenie (${epoNo})`);
+      renderAll();
+    });
+  }
+
+  // Nabory (Żłobek, Przedszkole, Szkoła, Studia)
+  screenEl.querySelectorAll("[data-nabory-stage]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.naboryStage = btn.dataset.naboryStage;
+      renderAll();
+    });
+  });
+
+  screenEl.querySelectorAll("[data-nabory-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const stId = state.naboryStage;
+      const optId = btn.dataset.naboryToggle;
+      const list = state.naboryChoices[stId] || [];
+      if (list.includes(optId)) {
+        state.naboryChoices[stId] = list.filter(x => x !== optId);
+      } else {
+        state.naboryChoices[stId] = [...list, optId];
+      }
+      delete state.naborySubmitted[stId];
+      renderAll();
+    });
+  });
+
+  const naborySubmitBtn = document.getElementById("btn-nabory-submit");
+  if (naborySubmitBtn) {
+    naborySubmitBtn.addEventListener("click", () => {
+      const st = EDUCATION_STAGES[state.naboryStage] || EDUCATION_STAGES.zlobek;
+      const chosen = state.naboryChoices[st.id] || [];
+      if (!chosen.length) return;
+      const selectedNames = chosen
+        .map(id => (st.options.find(o => o.id === id) || {}).name)
+        .filter(Boolean);
+      const refNo = `NAB-2026-${st.id.toUpperCase()}-${Math.floor(1000 + Math.random() * 8999)}`;
+      state.naborySubmitted[st.id] = { refNo, selectedNames };
+      announce(`Złożono wniosek rekrutacyjny ${refNo}`);
+      renderAll();
+    });
+  }
+
+  const naboryPdfBtn = document.getElementById("btn-nabory-pdf");
+  if (naboryPdfBtn) {
+    naboryPdfBtn.addEventListener("click", () => {
+      const st = EDUCATION_STAGES[state.naboryStage] || EDUCATION_STAGES.zlobek;
+      const sub = state.naborySubmitted[st.id];
+      if (!sub) return;
+      const blob = buildSimplePdfBlob(
+        `POTWIERDZENIE WNIOSKU REKRUTACYJNEGO - ${st.shortLabel.replace(/^[^\wPL]+\s*/i, "")}`,
+        `Nr wniosku: ${sub.refNo} | Punkty Once-Only: ${st.score}`,
+        [
+          `Kandydat: ${st.candidate}`,
+          `Zrodlo danych automatycznych: ${st.sourceBadge}`,
+          `Wybrane placowki / kierunki (${sub.selectedNames.length}):`,
+          ...sub.selectedNames.map((n, idx) => `  ${idx + 1}. ${n}`)
+        ]
+      );
+      triggerPdfDownload(blob, `${sub.refNo}.pdf`);
+      announce(`Pobrano potwierdzenie naboru ${sub.refNo}`);
     });
   }
 
@@ -958,7 +1180,7 @@ document.getElementById("btn-sim-senior").addEventListener("click", () => {
 });
 
 document.getElementById("btn-open-svgs").addEventListener("click", () => {
-  openModal("16 makiet .svg (Wersja 2.0 Calm UI) do Figmy", `
+  openModal("19 makiet .svg (Wersja 2.0 Calm UI) do Figmy", `
     <p>Przeciągnij pliki z <code>mobywatel-3-ai-v2/figma-svg/</code> na kanwę Figmy:</p>
     <div style="display:flex;flex-direction:column;gap:6px">
       ${SVG_EXPORTS.map(s => `
