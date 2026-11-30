@@ -1,5 +1,6 @@
 import {
   BICYCLES,
+  EDORECZENIA_CITIZEN_ITEMS,
   lookupVehicleByPlate,
   INITIAL_KSEF_INVOICES,
   INITIAL_DELEGATIONS
@@ -41,6 +42,22 @@ const state = {
   pensionPlus2Y: false,
   bizPkdDesc: "Usługi programistyczne i doradztwo IT",
   bizCreated: false,
+  krkPurpose: "praca",
+  krkIssued: false,
+  krkCertNo: "KRK/MS/2026/884120",
+  edoreczeniaTab: "odebrane",
+  edoreczeniaSelectedId: "ed-1",
+  edoreczeniaReadIds: ["ed-2", "ed-3"],
+  edoreczeniaSentList: EDORECZENIA_CITIZEN_ITEMS.wyslane.map(x => ({ ...x })),
+  edoreczeniaTranslated: false,
+  naboryStage: "zlobek",
+  naboryChoices: {
+    zlobek: ["zl1", "zl2"],
+    przedszkole: ["pr1", "pr2"],
+    szkola: ["sz1", "sz2"],
+    studia: ["st1", "st2"]
+  },
+  naborySubmitted: {},
   scanDoc: {
     templateId: "oswiadczenie",
     uploadedImageUrl: null,
@@ -79,6 +96,9 @@ const ICONS = {
   chart: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19H20M8 15V11M13 15V8M18 15V6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   scanSign: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7V5C4 3.9 4.9 3 6 3H9M15 3H18C19.1 3 20 3.9 20 5V7M20 17V19C20 20.1 19.1 21 18 21H15M9 21H6C4.9 21 4 20.1 4 19V17" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/><path d="M8 13C9.5 10.5 11.2 14.5 13 11.5C14 10 15 13 16.5 12" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   bike: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="6.5" cy="16.5" r="3.5" stroke="currentColor" stroke-width="1.85"/><circle cx="17.5" cy="16.5" r="3.5" stroke="currentColor" stroke-width="1.85"/><path d="M6.5 16.5L10 9H14L12 16.5M10 9L8.5 6H6.5M14 9L17.5 16.5M13 6H16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  gavel: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M14 5L19 10L16 13L11 8L14 5ZM11.5 10.5L5 17M3 20H13" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  mail: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.85"/><path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></svg>`,
+  grad: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4L3 9L12 14L21 9L12 4Z" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"/><path d="M6.5 11.5V16.5C6.5 18 9 19.5 12 19.5C15 19.5 17.5 18 17.5 16.5V11.5M20 10V16" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   contrast: `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 3A9 9 0 0 1 12 21V3Z" fill="currentColor"/></svg>`
 };
 
@@ -172,6 +192,21 @@ const SCREEN_NOTES = {
     title: "Tryb Wysokiego Kontrastu Czarno-Żółty (WCAG AAA)",
     body: "Czysta czerń #000000 i intensywna żółć #FFD600 (>16:1 kontrastu), wyraźne żółte kafelki akcji i obrysy kart dla osób słabowidzących oraz w pełnym słońcu.",
     bench: "Benchmark: WCAG 2.2 AAA + Contrast Mode (Black & Yellow)"
+  },
+  krk: {
+    title: "Zaświadczenie o niekaralności z sądu (e-KRK)",
+    body: "Koniec stania w kolejce w Sądzie Rejonowym i czekania 7 dni na portal MS: wniosek wypełniany z PESEL, 20 zł BLIK (wolontariat 0 zł) i natychmiastowy PDF z pieczęcią MS + udostępnienie QR pracodawcy.",
+    bench: "Benchmark: Ministerstwo Sprawiedliwości e-KRK + ePłatności BGK"
+  },
+  edoreczenia: {
+    title: "e-Doręczenia — Osobista skrzynka ADE obywatela",
+    body: "Zero papierowego awizo: pisma z US, sądów i ZUS wpadają z tarczą 14-dniową, możliwością wyjaśnienia w 3 punktach (PLLuM Opt-In), pobrania EPO PDF oraz odpowiedzią jednym kliknięciem.",
+    bench: "Benchmark: SEND (Włochy App IO) + Ustawa o doręczeniach elektronicznych"
+  },
+  nabory: {
+    title: "Nabory edukacyjne 4 w 1 (Żłobek → Studia)",
+    body: "ZUS, MF PIT, KDR, IKP, SIO i matury KReM (OKE) są wczytywane automatycznie (Once-Only API) — rodzice i kandydaci klikają tylko wybrane placówki lub kierunki IRK bez noszenia zaświadczeń.",
+    bench: "Benchmark: Estonia e-Kool / SAIS + SIO + OKE KReM + POL-on"
   }
 };
 
@@ -349,7 +384,10 @@ function updateShellChrome() {
     tracker: "Ślad Danych i prywatność AI",
     assistant: "Asystent mObywatel",
     senior: "Tryb Seniora WCAG AAA",
-    doc_scan_sign: "Skanuj i podpisz dokument"
+    doc_scan_sign: "Skanuj i podpisz dokument",
+    krk: "Zaświadczenie o niekaralności (KRK)",
+    edoreczenia: "e-Doręczenia (Skrzynka ADE)",
+    nabory: "Nabory: Żłobek, Przedszkole, Szkoła, Studia"
   };
   document.title = `${titles[state.screen] || "mObywatel"} | mObywatel 3.0 AI — Wersja 2.0`;
 
@@ -376,7 +414,7 @@ function updateShellChrome() {
   document.getElementById("btn-sim-offline").setAttribute("aria-pressed", String(state.offlineMode));
   document.getElementById("btn-sim-senior").setAttribute("aria-pressed", String(state.seniorMode));
 
-  const zeroScreens = ["zero_hub", "doc_scan_sign", "caller_shield", "kw", "pension", "auto_choice", "auto_p2p", "auto_scan", "auto_bundle", "auto_done", "hospital", "hospital_done", "crash", "job", "bereave", "birth", "translator"];
+  const zeroScreens = ["zero_hub", "krk", "edoreczenia", "nabory", "doc_scan_sign", "caller_shield", "kw", "pension", "auto_choice", "auto_p2p", "auto_scan", "auto_bundle", "auto_done", "hospital", "hospital_done", "crash", "job", "bereave", "birth", "translator"];
   for (const btn of document.querySelectorAll(".tab-item")) {
     const active =
       (btn.dataset.nav === "hub" && state.screen === "hub") ||
