@@ -350,7 +350,202 @@ export const SCANNED_DOC_TEMPLATES = {
   }
 };
 
+export const KRK_PURPOSES = [
+  {
+    id: "praca",
+    label: "Do pracy / zatrudnienia",
+    fee: "20,00 zł",
+    feeValue: 20,
+    scope: "Kartoteka Karna KRK (Ministerstwo Sprawiedliwości)",
+    note: "10 zł taniej niż w okienku sądu (tam 30 zł). Gotowe PDF + XML w 10 sekund."
+  },
+  {
+    id: "dzieci",
+    label: "Praca z dziećmi (Ustawa Kamilka)",
+    fee: "20,00 zł",
+    feeValue: 20,
+    scope: "KRK + Rejestr Sprawców Przestępstw na Tle Seksualnym",
+    note: "Wymagane w szkołach, żłobkach, przedszkolach i na koloniach — dwa rejestry jednym podpisem."
+  },
+  {
+    id: "wolontariat",
+    label: "Wolontariat / działalność społeczna",
+    fee: "0,00 zł",
+    feeValue: 0,
+    scope: "Kartoteka Karna KRK (zwolnienie z opłaty skarbowej)",
+    note: "Bezpłatne zaświadczenie elektroniczne dla wolontariuszy i NGO."
+  },
+  {
+    id: "przetarg",
+    label: "Licencja / przetarg / zezwolenie",
+    fee: "20,00 zł",
+    feeValue: 20,
+    scope: "KRK + e-Podpis Kwalifikowany MS (PDF + XML)",
+    note: "Zgodne z formatem zamówień publicznych e-Zamówienia."
+  }
+];
+
+export const EDORECZENIA_CITIZEN_ITEMS = {
+  adeAddress: "AE:PL-48291-77310-SEBMA-26",
+  odebrane: [
+    {
+      id: "ed-1",
+      sender: "Pierwszy Urząd Skarbowy w Gdańsku",
+      senderAde: "AE:PL-22014-88100-USGD-01",
+      title: "Wezwanie do wyjaśnienia ulgi na dziecko (PIT-37)",
+      receivedAt: "24.11.2026, 09:18",
+      epoNo: "EPO-ADE-2026-441092",
+      daysElapsed: 12,
+      daysLimit: 14,
+      urgent: true,
+      summaryPoints: [
+        "1. O co chodzi: Urząd prosi o potwierdzenie daty rozpoczęcia opieki nad synem Leonem przy uldze prorodzinnej.",
+        "2. Ile masz czasu: Zostały 2 dni (47 h) do 14-dniowego terminu ustawowego doręczenia.",
+        "3. Co jest gotowe: Możesz odpowiedzieć z podpisem Profilem Zaufanym za 0 zł bez wizyty na poczcie i bez papierowego awizo."
+      ],
+      rawExcerpt: "Na podstawie art. 155 § 1 Ordynacji podatkowej organ wzywa do przedstawienia wyjaśnień w terminie 7 dni od doręczenia..."
+    },
+    {
+      id: "ed-2",
+      sender: "Sąd Rejonowy Gdańsk-Północ (e-KRK)",
+      senderAde: "AE:PL-88120-33019-SRGD-02",
+      title: "Elektroniczne zaświadczenie z KRK — gotowe do pobrania",
+      receivedAt: "26.11.2026, 08:45",
+      epoNo: "EPO-ADE-2026-449811",
+      daysElapsed: 1,
+      daysLimit: 14,
+      urgent: false,
+      summaryPoints: [
+        "1. O co chodzi: Sąd przesłał urzędowe poświadczenie z Krajowego Rejestru Karnego opatrzone kwalifikowaną pieczęcią MS.",
+        "2. Status dokumentu: NIE FIGURUJE w Kartotece Karnej KRK — dokument jest ważny w wersji PDF i XML.",
+        "3. Co możesz zrobić: Pobierz PDF lub udostępnij pracodawcy kodem QR w zakładce Niekaralność (KRK)."
+      ],
+      rawExcerpt: "Doręczenie elektroniczne w trybie ustawy o doręczeniach elektronicznych. Pismo podpisane kwalifikowaną pieczęcią Ministerstwa Sprawiedliwości..."
+    },
+    {
+      id: "ed-3",
+      sender: "ZUS Oddział w Gdańsku",
+      senderAde: "AE:PL-10002-77400-ZUSG-01",
+      title: "Potwierdzenie salda kapitału i składek za 2026 r.",
+      receivedAt: "20.11.2026, 13:10",
+      epoNo: "EPO-ADE-2026-432018",
+      daysElapsed: 6,
+      daysLimit: 14,
+      urgent: false,
+      summaryPoints: [
+        "1. O co chodzi: Coroczna informacja o stanie konta ubezpieczonego w ZUS oraz subkoncie.",
+        "2. Ile masz czasu: Dokument ma charakter wyłącznie informacyjny — nie wymaga odpowiedzi.",
+        "3. Zysk: Zaktualizowana kwota zasiliła już Twój widok Moja Emerytura 360°."
+      ],
+      rawExcerpt: "Informacja o stanie konta ubezpieczonego na dzień 31.12.2025 wraz z waloryzacją składek za okres..."
+    }
+  ],
+  wyslane: [
+    {
+      id: "ed-sent-1",
+      recipient: "Urząd Miejski w Gdańsku — Wydział Komunikacji",
+      title: "Zawiadomienie o zachowaniu tablic rejestracyjnych GD 4829X",
+      sentAt: "25.11.2026, 16:04",
+      epoNo: "EPO-WYS-2026-771204",
+      status: "Doręczono · EPO ✓"
+    }
+  ],
+  recipients: [
+    "Pierwszy Urząd Skarbowy w Gdańsku (AE:PL-22014-88100-USGD-01)",
+    "Urząd Miejski w Gdańsku (AE:PL-22011-10020-UMGD-01)",
+    "Sąd Rejonowy Gdańsk-Północ (AE:PL-88120-33019-SRGD-02)",
+    "ZUS Oddział w Gdańsku (AE:PL-10002-77400-ZUSG-01)"
+  ]
+};
+
+export const EDUCATION_STAGES = {
+  zlobek: {
+    id: "zlobek",
+    shortLabel: "👶 Żłobek",
+    title: "Nabór do żłobka 2026/2027",
+    candidate: "Leon M. (ur. 03.09.2022)",
+    sourceBadge: "PESEL + ZUS + IKP (0 załączników)",
+    score: "145 pkt",
+    needSecondParent: true,
+    feeNote: "Wniosek bezpłatny (0 zł) · wymagana zgoda obojga rodziców w telefonie",
+    criteria: [
+      "✓ Rozliczanie PIT w Gdańsku (MF e-Urząd Skarbowy): +60 pkt",
+      "✓ Aktywność zawodowa obojga rodziców (ZUS PUE): +50 pkt",
+      "✓ Karta Dużej Rodziny (KDR aktywna): +20 pkt",
+      "✓ Obowiązkowe szczepienia ochronne (IKP): +15 pkt"
+    ],
+    options: [
+      { id: "zl1", name: "Żłobek nr 3 „Bursztynek” (ul. Grunwaldzka 44)", meta: "0,8 km od domu · Wolne miejsca: 6" },
+      { id: "zl2", name: "Żłobek nr 7 „Meewka” (ul. Kościuszki 19)", meta: "1,4 km od domu · Wolne miejsca: 3" },
+      { id: "zl3", name: "Żłobek Niepubliczny „Kropelka” (dofinansowany 1 500 zł)", meta: "2,1 km od domu · Program Aktywnie w Żłobku ✓" }
+    ]
+  },
+  przedszkole: {
+    id: "przedszkole",
+    shortLabel: "🎨 Przedszkole",
+    title: "Rekrutacja do przedszkola",
+    candidate: "Leon M. (4 lata · PESEL 22290304119)",
+    sourceBadge: "PESEL + SIO + e-Urząd Skarbowy",
+    score: "182 pkt",
+    needSecondParent: true,
+    feeNote: "Wniosek bezpłatny (0 zł) · akceptacja drugiego rodzica push w mObywatelu",
+    criteria: [
+      "✓ Kontynuacja lub rodzeństwo w tej samej placówce (SIO): +70 pkt",
+      "✓ Dochód i PIT obojga rodziców w gminie Gdańsk (MF): +62 pkt",
+      "✓ Zameldowanie w obwodzie (Rejestr PESEL): +50 pkt"
+    ],
+    options: [
+      { id: "pr1", name: "Przedszkole Publiczne nr 8 „Neptun” (Śródmieście)", meta: "Oddział integracyjny + angielski · 1,1 km" },
+      { id: "pr2", name: "Przedszkole nr 22 (Wrzeszcz Dolny)", meta: "Grupa 4-latków „Żeglarze” · 1,6 km" },
+      { id: "pr3", name: "Zespół Szkolno-Przedszkolny nr 4", meta: "Razem ze szkołą siostry Zosi · 1,9 km" }
+    ]
+  },
+  szkola: {
+    id: "szkola",
+    shortLabel: "🏫 Szkoła",
+    title: "Nabór do szkoły (SP / Liceum / Technikum)",
+    candidate: "Zosia M. (ur. 14.05.2017 · SIO)",
+    sourceBadge: "SIO e-Świadectwo + OKE + PESEL",
+    score: "168,5 / 200 pkt",
+    needSecondParent: false,
+    feeNote: "e-Świadectwo i wynik egzaminu OKE pobierane automatycznie — 0 papieru w sekretariacie",
+    criteria: [
+      "✓ Oceny na świadectwie + pasek (SIO Ministerstwo Edukacji): pobrane ✓",
+      "✓ Wyniki sprawdzianu / egzaminu OKE (KReM): zsynchronizowane ✓",
+      "✓ Pierwszeństwo obwodowe i Karta Dużej Rodziny: +30 pkt"
+    ],
+    options: [
+      { id: "sz1", name: "SP nr 14 z Oddziałami Sportowymi i Dwujęzycznymi", meta: "Szkoła pierwszego wyboru · Profil angielski + pływanie" },
+      { id: "sz2", name: "I LO im. Mikołaja Kopernika (klasa mat-inf-ang)", meta: "Klasa patronacka Politechniki Gdańskiej" },
+      { id: "sz3", name: "Technikum Łączności nr 4 (Programista AI)", meta: "Praktyki w firmach IT + stypendium marszałkowskie" }
+    ]
+  },
+  studia: {
+    id: "studia",
+    shortLabel: "🎓 Studia",
+    title: "Rekrutacja na studia (IRK / POL-on)",
+    candidate: "Sebastian M. (Świadectwo Dojrzałości OKE)",
+    sourceBadge: "KReM OKE Matura + POL-on + BLIK IRK",
+    score: "89,4 / 100 pkt",
+    needSecondParent: false,
+    feeNote: "Opłata rekrutacyjna IRK: 85,00 zł BLIK (rozliczana razem z jednym wnioskiem na kierunki)",
+    criteria: [
+      "✓ Świadectwo dojrzałości z KReM (Matematyka R 94%, Angielski R 96%): pobrane ✓",
+      "✓ Numer PESEL, zdjęcie biometryczne i skan nie potrzebne — z mDowodu ✓",
+      "✓ Po przyjęciu: automatyczna mLegitymacja Studencka (50% PKP/ZTM)"
+    ],
+    options: [
+      { id: "st1", name: "Politechnika Gdańska — Informatyka (WETI · stacjonarne)", meta: "Próg 2025: 81,2 pkt · Szansa przyjęcia: 98% ✓" },
+      { id: "st2", name: "Politechnika Gdańska — Sztuczna Inteligencja (AI)", meta: "Próg 2025: 84,0 pkt · Szansa przyjęcia: 94% ✓" },
+      { id: "st3", name: "Uniwersytet Gdański — Prawo i Nowe Technologie", meta: "Próg 2025: 76,5 pkt · Szansa przyjęcia: 99% ✓" }
+    ]
+  }
+};
+
 export const SERVICES_CATALOG = [
+  { go: "krk", iconKey: "gavel", colorCls: "icon-box--indigo", title: "Zaświadczenie o niekaralności (KRK)", desc: "Sądowe zaświadczenie z KRK w 10 s (PDF + XML, wolontariat 0 zł)", keywords: "krk sąd sad niekaralnosc niekaralności karalność zaswiadczenie zaświadczenie praca dzieci kamilka wolontariat" },
+  { go: "edoreczenia", iconKey: "mail", colorCls: "icon-box--cobalt", title: "e-Doręczenia (Skrzynka ADE)", desc: "Odbiór i wysyłka pism urzędowych z EPO — zero papierowego awizo", keywords: "edoreczenia e-doręczenia ade skrzynka poczta urzad sad pismo epo awizo" },
+  { go: "nabory", iconKey: "grad", colorCls: "icon-box--emerald", title: "Nabory: Żłobek, Przedszkole, Szkoła, Studia", desc: "Jedna rekrutacja bez papierowych zaświadczeń (ZUS, SIO, OKE, IRK)", keywords: "nabór nabory zlobek żłobek przedszkole szkola szkoła studia rekrutacja irk oKE dziecko" },
   { go: "doc_scan_sign", iconKey: "scanSign", colorCls: "icon-box--cobalt", title: "Skanuj i podpisz dokument", desc: "Papier → PDF + podpis odręczny i Profil Zaufany", keywords: "skan skaner pdf podpis profil zaufany wyslij doreczenia dokument" },
   { go: "dzieci_id", iconKey: "baby", colorCls: "icon-box--emerald", title: "Dowody dzieci (mDowód + IKP)", desc: "mDowód dziecka, mLegitymacja szkolna i zgoda na wyjazd/odbiór", keywords: "dziecko dzieci dowód mlegitymacja szkoła przedszkole ikp zgoda wyjazd" },
   { go: "caller_shield", iconKey: "phone", colorCls: "icon-box--crimson", title: "Tarcza „Kto dzwoni?”", desc: "Sprawdź, czy dzwoni prawdziwy bank lub Policja", keywords: "oszustwo spoofing telefon bank policja alarm cert" },
@@ -426,5 +621,8 @@ export const SVG_EXPORTS = [
   { file: "26_Skaner_Dokumentow_PDF_Profil_Zaufany_WyslijDo.svg", title: "26 • NOWOŚĆ: Skaner PDF + Podpis PZ + Wyślij do" },
   { file: "27_Tryb_Wysokiego_Kontrastu_Czarno_Zolty_WCAG_AAA.svg", title: "27 • NOWOŚĆ: Kontrast Czarno-Żółty (Black & Yellow AAA)" },
   { file: "28_Dowody_Dzieci_mDowod_mLegitymacja_IKP.svg", title: "28 • NOWOŚĆ: Dowody dzieci (mDowód + mLegitymacja + IKP)" },
-  { file: "29_Moje_Pojazdy_Rowery_eZnakowanie_Policja.svg", title: "29 • NOWOŚĆ: Moje pojazdy — Rowery i e-Znakowanie Policji" }
+  { file: "29_Moje_Pojazdy_Rowery_eZnakowanie_Policja.svg", title: "29 • NOWOŚĆ: Moje pojazdy — Rowery i e-Znakowanie Policji" },
+  { file: "30_Krajowy_Rejestr_Karny_Niekaralnosc.svg", title: "30 • NOWOŚĆ: Zaświadczenie z sądu (Niekaralność KRK)" },
+  { file: "31_eDoreczenia_Skrzynka_ADE_Obywatela.svg", title: "31 • NOWOŚĆ: e-Doręczenia (Skrzynka ADE Obywatela)" },
+  { file: "32_Nabory_Edukacja_Zlobek_Przedszkole_Szkola_Studia.svg", title: "32 • NOWOŚĆ: Nabory (Żłobek, Przedszkole, Szkoła, Studia)" }
 ];

@@ -271,7 +271,7 @@ function renderZnak() {
             <path d="M8 10H16M14 8L16 10L14 12M16 14H8M10 12L8 14L10 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <button type="button" class="wallet-icon-btn" data-go="translator" aria-label="Skrzynka pism — 3 nieprzeczytane">
+        <button type="button" class="wallet-icon-btn" data-go="edoreczenia" aria-label="e-Doręczenia — 3 pisma w skrzynce">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
             <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.9"/>
             <path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
@@ -284,7 +284,7 @@ function renderZnak() {
     <div class="wallet-stack">${cardsHtml}</div>
 
     <div class="wallet-bottom-dock">
-      <button type="button" class="wallet-alert-bar" data-go="translator">
+      <button type="button" class="wallet-alert-bar" data-go="edoreczenia">
         <span class="wallet-alert-count" aria-hidden="true">3</span>
         <span class="wallet-alert-copy">
           <strong>Pismo z Urzędu Skarbowego / ZUS</strong>
@@ -499,6 +499,51 @@ function buildSignedPdfBlob() {
   return new Blob([out], { type: "application/pdf" });
 }
 
+function buildSimplePdfBlob(title, metaLine, bodyLines = []) {
+  const pdfLines = [
+    "BT",
+    "/F1 15 Tf",
+    "56 770 Td",
+    `(${toAsciiPdfSafe(title)}) Tj`,
+    "/F1 9.5 Tf",
+    "0 -22 Td",
+    `(${toAsciiPdfSafe(metaLine)}) Tj`,
+    "0 -26 Td",
+    "/F1 11 Tf"
+  ];
+  bodyLines.forEach((line, idx) => {
+    if (idx > 0) pdfLines.push("0 -18 Td");
+    pdfLines.push(`(${toAsciiPdfSafe(line)}) Tj`);
+  });
+  pdfLines.push(
+    "0 -36 Td",
+    "/F1 9.5 Tf",
+    "(Wygenerowano w mObywatel 3.0 AI | Pieczec kwalifikowana ePUAP / ADE) Tj",
+    "ET"
+  );
+  const streamContent = `${pdfLines.join("\n")}\n`;
+  const objs = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n",
+    "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+    `5 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}endstream\nendobj\n`
+  ];
+  let out = "%PDF-1.4\n";
+  const offsets = [0];
+  for (const obj of objs) {
+    offsets.push(out.length);
+    out += obj;
+  }
+  const xrefStart = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objs.length; i += 1) {
+    out += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+  return new Blob([out], { type: "application/pdf" });
+}
+
 function triggerPdfDownload(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -613,6 +658,7 @@ export {
   generateSampleSignatureDataUrl,
   toAsciiPdfSafe,
   buildSignedPdfBlob,
+  buildSimplePdfBlob,
   triggerPdfDownload,
   renderDocScanSign
 };
